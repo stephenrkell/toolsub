@@ -96,8 +96,10 @@ endif
 
 # we use -linkall to include the whole cmxa, so that plugins can
 # dynlink against any of its symbols.
-%: $(COMPAT_MODULES) cilpp_common.ml %.ml mkstemp_stubs.o
+# cilpp_common is compiled once, not by every link, which raced under make -j
+%: $(COMPAT_MODULES) cilpp_common.cmx %.ml mkstemp_stubs.o
 	$(OCAMLFIND) ocamlopt -o "$@" $(OCAMLOPTFLAGS) $(OCAMLFLAGS) $(OCAMLLIBS) $+ -linkpkg -linkall
+cilpp_common.cmx: | $(COMPAT_MODULES)
 
 %.cmxs: %.cmx
 	$(OCAMLFIND) ocamlopt -shared -o "$@" $(OCAMLOPTFLAGS) $(OCAMLFLAGS) $+
